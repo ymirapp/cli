@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ymir\Cli\Project\Type;
 
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Finder\SplFileInfo;
 use Ymir\Cli\Project\Initialization\WordPressConfigurationInitializationStep;
 
 abstract class AbstractWordPressProjectType extends AbstractProjectType implements SupportsMediaInterface
@@ -175,10 +176,18 @@ abstract class AbstractWordPressProjectType extends AbstractProjectType implemen
      */
     protected function getWordPressCoreFiles(string $directory): Finder
     {
+        $unminifiedScriptPattern = $this->buildWordPressCorePathPattern('wp-includes\/js\/dist\/.*(?<!\.min)\.js$');
+
         return $this->getBaseFinder($directory)
             ->path(collect(['wp-includes\/', 'wp-admin\/'])->map(function (string $path) {
                 return $this->buildWordPressCorePathPattern($path);
-            })->add('/^bin\//')->all());
+            })->add('/^bin\//')->all())
+            ->filter(function (SplFileInfo $file) use ($unminifiedScriptPattern): bool {
+                // A script without a minified copy is the one WordPress registers, and WordPress before 7.2 reads
+                // registered admin scripts from disk to concatenate them, so it must stay in the archive.
+                return !preg_match($unminifiedScriptPattern, str_replace('\\', '/', $file->getRelativePathname()))
+                    || !file_exists(substr($file->getPathname(), 0, -3).'.min.js');
+            });
     }
 
     /**

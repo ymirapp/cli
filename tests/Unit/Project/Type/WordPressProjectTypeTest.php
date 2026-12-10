@@ -99,6 +99,41 @@ class WordPressProjectTypeTest extends TestCase
         ], $projectType->generateEnvironmentConfiguration('staging', ['foo' => 'bar'])->toArray());
     }
 
+    public function testGetArchiveFilesExcludesUnminifiedBlockEditorScriptsThatHaveMinifiedCopies(): void
+    {
+        $files = [
+            'wp-admin/js/common.js',
+            'wp-admin/js/common.min.js',
+            'wp-includes/js/dist/blocks.js',
+            'wp-includes/js/dist/blocks.min.js',
+            'wp-includes/js/dist/unminified-only.js',
+            'wp-includes/js/dist/vendor/react.js',
+            'wp-includes/js/dist/vendor/react.min.js',
+            'wp-includes/js/wp-emoji-loader.js',
+            'wp-includes/js/wp-emoji-loader.min.js',
+        ];
+
+        foreach ($files as $file) {
+            (new Filesystem())->dumpFile($this->tempDirectory.'/'.$file, 'content');
+        }
+
+        $projectType = new WordPressProjectType(\Mockery::mock(Filesystem::class), \Mockery::mock(GitHubClient::class), \Mockery::mock(WpCliExecutable::class));
+
+        $archiveFiles = collect($projectType->getArchiveFiles($this->tempDirectory))->filter->isFile()->map->getRelativePathname()->sort()->values()->all();
+        $assetFiles = collect($projectType->getAssetFiles($this->tempDirectory))->filter->isFile()->map->getRelativePathname()->sort()->values()->all();
+
+        $this->assertSame([
+            'wp-admin/js/common.js',
+            'wp-admin/js/common.min.js',
+            'wp-includes/js/dist/blocks.min.js',
+            'wp-includes/js/dist/unminified-only.js',
+            'wp-includes/js/dist/vendor/react.min.js',
+            'wp-includes/js/wp-emoji-loader.js',
+            'wp-includes/js/wp-emoji-loader.min.js',
+        ], $archiveFiles);
+        $this->assertSame($files, $assetFiles);
+    }
+
     /**
      * @dataProvider provideRequiredFileTypes
      */

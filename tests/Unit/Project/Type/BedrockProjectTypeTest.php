@@ -104,6 +104,20 @@ class BedrockProjectTypeTest extends TestCase
         ], $projectType->generateEnvironmentConfiguration('staging', ['foo' => 'bar'])->toArray());
     }
 
+    public function testGetArchiveFilesExcludesUnminifiedBlockEditorScriptsThatHaveMinifiedCopies(): void
+    {
+        foreach (['web/wp/wp-includes/js/dist/blocks.js', 'web/wp/wp-includes/js/dist/blocks.min.js', 'web/wp/wp-includes/js/wp-emoji-loader.js'] as $file) {
+            (new Filesystem())->dumpFile($this->tempDirectory.'/'.$file, 'content');
+        }
+
+        $projectType = new BedrockProjectType(\Mockery::mock(ComposerExecutable::class), \Mockery::mock(Filesystem::class));
+
+        $this->assertSame([
+            'web/wp/wp-includes/js/dist/blocks.min.js',
+            'web/wp/wp-includes/js/wp-emoji-loader.js',
+        ], collect($projectType->getArchiveFiles($this->tempDirectory))->filter->isFile()->map->getRelativePathname()->sort()->values()->all());
+    }
+
     public function testGetArchiveFilesExcludesWpContent(): void
     {
         $wpContentDirectory = $this->tempDirectory.'/web/wp/wp-content';
