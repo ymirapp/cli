@@ -65,9 +65,7 @@ class StringArgumentRequirement extends AbstractRequirement
      */
     private function validate($value): string
     {
-        if (null === $value) {
-            $value = '';
-        }
+        $value ??= '';
 
         if (!is_string($value)) {
             throw new RequirementValidationException(sprintf('"%s" is not a valid string argument', $this->argument));

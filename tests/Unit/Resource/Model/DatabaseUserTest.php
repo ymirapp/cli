@@ -93,9 +93,7 @@ class DatabaseUserTest extends TestCase
 
     private function createDatabaseUser(?Carbon $createdAt = null): DatabaseUser
     {
-        if (null === $createdAt) {
-            $createdAt = Carbon::now();
-        }
+        $createdAt ??= Carbon::now();
 
         $databaseServer = DatabaseServer::fromArray([
             'id' => 1,
