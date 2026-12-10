@@ -24,7 +24,6 @@ class ChoiceQuestionTest extends TestCase
 
         $reflection = new \ReflectionClass(ChoiceQuestion::class);
         $method = $reflection->getMethod('isAssoc');
-        $method->setAccessible(true);
 
         $this->assertTrue($method->invoke($question, ['bar' => 'baz']));
         $this->assertFalse($method->invoke($question, ['bar', 'baz']));
