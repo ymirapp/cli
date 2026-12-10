@@ -172,9 +172,9 @@ class ImportMediaCommand extends AbstractCommand implements LocalProjectCommandI
             return new LocalFilesystemAdapter($path);
         }
 
-        $parsedPath['pass'] = $parsedPath['pass'] ?? null;
-        $parsedPath['path'] = $parsedPath['path'] ?? '/';
-        $parsedPath['user'] = $parsedPath['user'] ?? get_current_user();
+        $parsedPath['pass'] ??= null;
+        $parsedPath['path'] ??= '/';
+        $parsedPath['user'] ??= get_current_user();
 
         switch ($parsedPath['scheme']) {
             case 'ftp':

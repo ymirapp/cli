@@ -56,7 +56,7 @@ class CloudProviderAuthenticationMethodRequirement extends AbstractRequirement
     {
         parent::__construct($question);
 
-        $default = $default ?? self::ASSUME_ROLE;
+        $default ??= self::ASSUME_ROLE;
 
         if (!in_array($default, self::METHODS, true)) {
             throw new RequirementValidationException(sprintf('The "%s" cloud provider authentication method must be one of: %s', $default, implode(', ', self::METHODS)));

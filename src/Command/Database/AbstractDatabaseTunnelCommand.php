@@ -71,7 +71,7 @@ abstract class AbstractDatabaseTunnelCommand extends AbstractCommand
      */
     protected function openSshTunnel(DatabaseServer $databaseServer, ?int $localPort = null): Process
     {
-        $localPort = $localPort ?? $databaseServer->getDefaultLocalPort();
+        $localPort ??= $databaseServer->getDefaultLocalPort();
 
         if ('available' !== $databaseServer->getStatus() || empty($databaseServer->getEndpoint())) {
             throw new InvalidInputException(sprintf('The "%s" database server isn\'t available', $databaseServer->getName()));
