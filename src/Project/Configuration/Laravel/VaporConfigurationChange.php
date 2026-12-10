@@ -73,9 +73,7 @@ class VaporConfigurationChange implements ConfigurationChangeInterface
             $buildConfiguration = [];
         }
 
-        $buildConfiguration = array_filter($buildConfiguration, function ($key): bool {
-            return is_string($key);
-        }, ARRAY_FILTER_USE_KEY);
+        $buildConfiguration = array_filter($buildConfiguration, is_string(...), ARRAY_FILTER_USE_KEY);
 
         $buildConfiguration['commands'] = $vaporEnvironmentConfiguration['build'];
 
