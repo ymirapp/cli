@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   code-quality:
-    name: Run code quality checks on PHP 7.4
+    name: Run code quality checks on PHP 8.1
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -32,7 +32,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '7.4'
+          php-version: '8.1'
       - name: Install dependencies
         run: composer update ${{ matrix.dependency-version }} --no-ansi --no-interaction --no-scripts --no-suggest --prefer-dist
       - name: Run PHP CS Fixer
@@ -49,10 +49,10 @@ jobs:
       fail-fast: false
       matrix:
         dependency-version: ['']
-        php: ['7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
         include:
           - dependency-version: '--prefer-lowest'
-            php: '7.3'
+            php: '8.1'
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

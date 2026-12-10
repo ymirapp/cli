@@ -15,7 +15,7 @@ return RectorConfig::configure()
         \Rector\CodingStyle\Rector\Stmt\NewlineAfterStatementRector::class,
         \Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector::class,
     ])
-    ->withPhpSets()
+    ->withPhpSets(php72: true)
     ->withCodeQualityLevel(10)
     ->withDeadCodeLevel(10)
     ->withTypeCoverageLevel(10)

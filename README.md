@@ -10,7 +10,7 @@ The [Ymir][1] command-line tool.
 
 ## Requirements
 
- * PHP >= 7.2.5
+ * PHP >= 8.1
 
 ## Installation
 
