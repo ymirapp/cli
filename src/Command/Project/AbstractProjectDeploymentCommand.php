@@ -100,7 +100,7 @@ abstract class AbstractProjectDeploymentCommand extends AbstractCommand implemen
         $unmanagedDomains = $unmanagedDomains->filter(function (string $unmanagedDomain) use ($vanityDomainName): bool {
             try {
                 return !collect((array) dns_get_record($unmanagedDomain, DNS_CNAME))->contains('target', $vanityDomainName);
-            } catch (\Throwable $exception) {
+            } catch (\Throwable) {
                 return true;
             }
         });

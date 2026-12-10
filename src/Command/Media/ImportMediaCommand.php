@@ -144,7 +144,7 @@ class ImportMediaCommand extends AbstractCommand implements LocalProjectCommandI
                     $progressBar->advance();
 
                     return $request;
-                } catch (CorruptedPathDetected $exception) {
+                } catch (CorruptedPathDetected) {
                     $corruptedFilePaths[] = $filePath;
 
                     return null;

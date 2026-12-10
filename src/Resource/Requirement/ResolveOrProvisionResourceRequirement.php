@@ -54,7 +54,7 @@ class ResolveOrProvisionResourceRequirement extends ResourceRequirement
 
         try {
             return parent::fulfill($context, $fulfilledRequirements);
-        } catch (NoResourcesFoundException $exception) {
+        } catch (NoResourcesFoundException) {
             return $context->getProvisioner()->provision($this->resource, $context, array_merge($fulfilledRequirements, $this->preFulfilledRequirements));
         }
     }

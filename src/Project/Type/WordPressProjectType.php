@@ -132,7 +132,7 @@ class WordPressProjectType extends AbstractWordPressProjectType implements Insta
     {
         try {
             return null === $this->wpCliExecutable->getVersion($directory);
-        } catch (\Throwable $exception) {
+        } catch (\Throwable) {
             return false;
         }
     }

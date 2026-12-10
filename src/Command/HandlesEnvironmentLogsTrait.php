@@ -34,7 +34,7 @@ trait HandlesEnvironmentLogsTrait
             if ($timezone) {
                 try {
                     $timestamp->setTimezone($timezone);
-                } catch (InvalidTimeZoneException $exception) {
+                } catch (InvalidTimeZoneException) {
                     throw new InvalidInputException(sprintf('"%s" is not a valid timezone', $timezone));
                 }
             }

@@ -50,7 +50,7 @@ class ComposerExecutable extends AbstractExecutable
             $this->run(sprintf('show %s', $package), $cwd);
 
             return true;
-        } catch (\Throwable $exception) {
+        } catch (\Throwable) {
             return false;
         }
     }

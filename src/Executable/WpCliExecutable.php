@@ -52,7 +52,7 @@ class WpCliExecutable extends AbstractExecutable
     {
         try {
             return trim($this->run('core version', $cwd)->getOutput());
-        } catch (WpCliException $exception) {
+        } catch (WpCliException) {
             return null;
         }
     }
@@ -66,7 +66,7 @@ class WpCliExecutable extends AbstractExecutable
             $this->run('core is-installed', $cwd);
 
             return true;
-        } catch (WpCliException $exception) {
+        } catch (WpCliException) {
             return false;
         }
     }

@@ -393,7 +393,7 @@ class ApiClient
             if (401 !== $exception->getCode()) {
                 throw $exception;
             }
-        } catch (InvalidArgumentException $exception) {
+        } catch (InvalidArgumentException) {
         }
 
         return $this->user;

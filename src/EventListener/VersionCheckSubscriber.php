@@ -80,7 +80,7 @@ class VersionCheckSubscriber implements EventSubscriberInterface
 
             try {
                 $this->cliConfiguration->setGitHubCliVersion(ltrim($this->gitHubClient->getTags('ymirapp/cli')->pluck('name')->first(), 'v'));
-            } catch (GuzzleException|SystemException $exception) {
+            } catch (GuzzleException|SystemException) {
             }
         }
 
