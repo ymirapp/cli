@@ -15,8 +15,8 @@ namespace Ymir\Cli\Project\Build;
 
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 
 class CleanupBuildStep implements BuildStepInterface
 {
@@ -54,9 +54,9 @@ class CleanupBuildStep implements BuildStepInterface
     /**
      * {@inheritDoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
-        $filesToDelete = $projectConfiguration->getProjectType()->getExcludedFiles($this->buildDirectory)
+        $filesToDelete = $context->getProjectConfiguration()->getProjectType()->getExcludedFiles($this->buildDirectory)
             ->append($this->getConfiguredExcludedFiles($environmentConfiguration))
             ->notPath($environmentConfiguration->getBuildIncludePaths());
 

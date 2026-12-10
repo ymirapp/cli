@@ -15,8 +15,8 @@ namespace Ymir\Cli\Project\Build;
 
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\SplFileInfo;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 
 class CopyProjectFilesStep implements BuildStepInterface
 {
@@ -62,14 +62,14 @@ class CopyProjectFilesStep implements BuildStepInterface
     /**
      * {@inheritdoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
         if ($this->filesystem->exists($this->buildDirectory)) {
             $this->filesystem->remove($this->buildDirectory);
         }
 
         $this->filesystem->mkdir($this->buildDirectory, 0755);
-        $files = $projectConfiguration->getProjectType()->getProjectFiles($this->projectDirectory);
+        $files = $context->getProjectConfiguration()->getProjectType()->getProjectFiles($this->projectDirectory);
         $includePaths = $environmentConfiguration->getBuildIncludePaths();
 
         if ($environmentConfiguration->isImageDeploymentType()) {
@@ -77,7 +77,7 @@ class CopyProjectFilesStep implements BuildStepInterface
         }
 
         if (!empty($includePaths)) {
-            $files->append($projectConfiguration->getProjectType()->getIncludedFiles($this->projectDirectory, $includePaths));
+            $files->append($context->getProjectConfiguration()->getProjectType()->getIncludedFiles($this->projectDirectory, $includePaths));
         }
 
         foreach ($files as $file) {

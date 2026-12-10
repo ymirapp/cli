@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Ymir\Cli\Tests\Unit\Project\Build;
 
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\ExecuteBuildCommandsStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 use Ymir\Cli\Tests\TestCase;
 
 class ExecuteBuildCommandsStepTest extends TestCase
@@ -29,8 +29,8 @@ class ExecuteBuildCommandsStepTest extends TestCase
 
     public function testPerformDoesNothingIfNoBuildConfiguration(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
-        $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
 
         $environmentConfiguration->shouldReceive('hasBuildConfiguration')->once()
                                  ->andReturn(false);
@@ -39,6 +39,6 @@ class ExecuteBuildCommandsStepTest extends TestCase
 
         $step = new ExecuteBuildCommandsStep('build');
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 }

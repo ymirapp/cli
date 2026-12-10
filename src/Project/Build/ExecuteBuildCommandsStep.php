@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace Ymir\Cli\Project\Build;
 
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Process\Process;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 
 class ExecuteBuildCommandsStep implements BuildStepInterface
 {
@@ -45,7 +45,7 @@ class ExecuteBuildCommandsStep implements BuildStepInterface
     /**
      * {@inheritdoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
         if (!$environmentConfiguration->hasBuildConfiguration()) {
             return;

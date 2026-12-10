@@ -16,9 +16,9 @@ namespace Ymir\Cli\Project\Build\Laravel;
 use Symfony\Component\Filesystem\Filesystem;
 use Ymir\Cli\Exception\Project\BuildFailedException;
 use Ymir\Cli\Exception\Project\UnsupportedProjectException;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\BuildStepInterface;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 use Ymir\Cli\Project\Type\LaravelProjectType;
 
 class SetupBuildEnvironmentStep implements BuildStepInterface
@@ -57,9 +57,9 @@ class SetupBuildEnvironmentStep implements BuildStepInterface
     /**
      * {@inheritdoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
-        if (!$projectConfiguration->getProjectType() instanceof LaravelProjectType) {
+        if (!$context->getProjectConfiguration()->getProjectType() instanceof LaravelProjectType) {
             throw new UnsupportedProjectException('You can only use this build step with Laravel projects');
         }
 

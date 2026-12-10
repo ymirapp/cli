@@ -15,8 +15,8 @@ namespace Ymir\Cli\Project\Build;
 
 use Symfony\Component\Finder\SplFileInfo;
 use Ymir\Cli\Exception\Project\BuildFailedException;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 
 class BuildZipArchiveStep implements BuildStepInterface
 {
@@ -54,16 +54,16 @@ class BuildZipArchiveStep implements BuildStepInterface
     /**
      * {@inheritdoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
         $archive = new \ZipArchive();
         $archive->open($this->buildArchivePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
-        $files = $projectConfiguration->getProjectType()->getArchiveFiles($this->buildDirectory);
+        $files = $context->getProjectConfiguration()->getProjectType()->getArchiveFiles($this->buildDirectory);
         $includePaths = $environmentConfiguration->getBuildIncludePaths();
         $totalSize = 0;
 
         if (!empty($includePaths)) {
-            $files->append($projectConfiguration->getProjectType()->getIncludedFiles($this->buildDirectory, $includePaths));
+            $files->append($context->getProjectConfiguration()->getProjectType()->getIncludedFiles($this->buildDirectory, $includePaths));
         }
 
         foreach ($files as $file) {

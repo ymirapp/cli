@@ -16,6 +16,7 @@ namespace Ymir\Cli\Tests\Unit\Project\Build;
 use Symfony\Component\Filesystem\Filesystem;
 use Ymir\Cli\Exception\Project\BuildFailedException;
 use Ymir\Cli\Executable\DockerExecutable;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\BuildContainerImageStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
 use Ymir\Cli\Project\ProjectConfiguration;
@@ -32,6 +33,7 @@ class BuildContainerImageStepTest extends TestCase
 
     public function testPerformBuildsContainerImage(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $dockerExecutable = \Mockery::mock(DockerExecutable::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $filesystem = \Mockery::mock(Filesystem::class);
@@ -40,6 +42,7 @@ class BuildContainerImageStepTest extends TestCase
         $environmentConfiguration->shouldReceive('getName')->andReturn('staging');
         $environmentConfiguration->shouldReceive('getArchitecture')->andReturn('amd64');
         $projectConfiguration->shouldReceive('getProjectName')->andReturn('project');
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $filesystem->shouldReceive('exists')
                    ->times(2)
                    ->with(\Mockery::any())
@@ -51,7 +54,7 @@ class BuildContainerImageStepTest extends TestCase
 
         $step = new BuildContainerImageStep('build', $dockerExecutable, $filesystem);
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 
     public function testPerformThrowsExceptionIfDockerfileNotFound(): void
@@ -59,16 +62,16 @@ class BuildContainerImageStepTest extends TestCase
         $this->expectException(BuildFailedException::class);
         $this->expectExceptionMessage('Unable to find a "Dockerfile" to build the container image');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $dockerExecutable = \Mockery::mock(DockerExecutable::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $filesystem = \Mockery::mock(Filesystem::class);
-        $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
 
         $environmentConfiguration->shouldReceive('getName')->andReturn('staging');
         $filesystem->shouldReceive('exists')->andReturn(false);
 
         $step = new BuildContainerImageStep('build', $dockerExecutable, $filesystem);
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 }

@@ -14,9 +14,9 @@ declare(strict_types=1);
 namespace Ymir\Cli\Project\Build\WordPress;
 
 use Symfony\Component\Filesystem\Filesystem;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\BuildStepInterface;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 
 class DownloadWpCliStep implements BuildStepInterface
 {
@@ -59,7 +59,7 @@ class DownloadWpCliStep implements BuildStepInterface
     /**
      * {@inheritdoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
         $wpCliPath = $this->binDirectory.'/wp';
 

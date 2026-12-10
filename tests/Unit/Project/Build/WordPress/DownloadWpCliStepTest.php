@@ -14,9 +14,9 @@ declare(strict_types=1);
 namespace Unit\Project\Build\WordPress;
 
 use Symfony\Component\Filesystem\Filesystem;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\WordPress\DownloadWpCliStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 use Ymir\Cli\Tests\TestCase;
 
 class DownloadWpCliStepTest extends TestCase
@@ -30,9 +30,9 @@ class DownloadWpCliStepTest extends TestCase
 
     public function testPerformDownloadsWpCli(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $filesystem = \Mockery::mock(Filesystem::class);
-        $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
 
         $filesystem->shouldReceive('exists')->with('build/bin')->andReturn(false);
         $filesystem->shouldReceive('mkdir')->once()
@@ -44,6 +44,6 @@ class DownloadWpCliStepTest extends TestCase
 
         $step = new DownloadWpCliStep('build', $filesystem);
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 }

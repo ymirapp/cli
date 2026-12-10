@@ -17,6 +17,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 use Ymir\Cli\Exception\Project\BuildFailedException;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\BuildZipArchiveStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
 use Ymir\Cli\Project\ProjectConfiguration;
@@ -64,16 +65,18 @@ class BuildZipArchiveStepTest extends TestCase
         $this->createFile('file1.txt', 'content1');
         $this->createFile('dir/file2.txt', 'content2');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $projectType->shouldReceive('getArchiveFiles')->with($this->tempDirectory)->andReturn(Finder::create()->in($this->tempDirectory)->files()->notName('build.zip'));
         $environmentConfiguration->shouldReceive('getBuildIncludePaths')->andReturn([]);
 
         $step = new BuildZipArchiveStep($this->buildArchivePath, $this->tempDirectory);
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
 
         $this->assertFileExists($this->buildArchivePath);
 
@@ -92,17 +95,19 @@ class BuildZipArchiveStepTest extends TestCase
         $this->createFile('archive/file1.txt', 'content1');
         $this->createFile('include/file2.txt', 'content2');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $projectType->shouldReceive('getArchiveFiles')->with($this->tempDirectory)->andReturn(Finder::create()->in($this->tempDirectory)->path('archive/')->files());
         $projectType->shouldReceive('getIncludedFiles')->with($this->tempDirectory, ['include/'])->andReturn(Finder::create()->in($this->tempDirectory)->path('include/')->files());
         $environmentConfiguration->shouldReceive('getBuildIncludePaths')->andReturn(['include/']);
 
         $step = new BuildZipArchiveStep($this->buildArchivePath, $this->tempDirectory);
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
 
         $zip = new \ZipArchive();
         $zip->open($this->buildArchivePath);
@@ -121,6 +126,7 @@ class BuildZipArchiveStepTest extends TestCase
 
         $this->createFile('foo.txt', '');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
@@ -133,11 +139,12 @@ class BuildZipArchiveStepTest extends TestCase
         $file->shouldReceive('getSize')->andReturn(147005412);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $projectType->shouldReceive('getArchiveFiles')->with($this->tempDirectory)->andReturn(Finder::create()->append([$file]));
         $environmentConfiguration->shouldReceive('getBuildIncludePaths')->andReturn([]);
 
         $step = new BuildZipArchiveStep($this->buildArchivePath, $this->tempDirectory);
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 
     /**

@@ -15,8 +15,8 @@ namespace Ymir\Cli\Project\Build;
 
 use Ymir\Cli\Command\InstallIntegrationCommand;
 use Ymir\Cli\Exception\Project\BuildFailedException;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 
 class EnsureIntegrationIsInstalledStep implements BuildStepInterface
 {
@@ -46,9 +46,9 @@ class EnsureIntegrationIsInstalledStep implements BuildStepInterface
     /**
      * {@inheritdoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
-        if (!$projectConfiguration->getProjectType()->isIntegrationInstalled($this->buildDirectory)) {
+        if (!$context->getProjectConfiguration()->getProjectType()->isIntegrationInstalled($this->buildDirectory)) {
             throw new BuildFailedException(sprintf('Ymir integration is not installed in the build directory, but you can install it with the "%s" command', InstallIntegrationCommand::NAME));
         }
     }

@@ -17,6 +17,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 use Ymir\Cli\Exception\Project\UnsupportedProjectException;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\CopyMediaDirectoryStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
 use Ymir\Cli\Project\ProjectConfiguration;
@@ -35,6 +36,7 @@ class CopyMediaDirectoryStepTest extends TestCase
 
     public function testPerformCopiesEmptyMediaFileInSubdirectory(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class.', '.SupportsMediaInterface::class);
@@ -43,6 +45,7 @@ class CopyMediaDirectoryStepTest extends TestCase
         $uploadsDir = $tempDir.'/uploads';
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $emptyFile = \Mockery::mock(SplFileInfo::class);
         $emptyFile->shouldReceive('isFile')->andReturn(true);
@@ -56,7 +59,7 @@ class CopyMediaDirectoryStepTest extends TestCase
         $step = new CopyMediaDirectoryStep($filesystem, $uploadsDir, $tempDir.'/project');
 
         try {
-            $step->perform($environmentConfiguration, $projectConfiguration);
+            $step->perform($context, $environmentConfiguration);
             $this->assertFileExists($uploadsDir.'/subdir/empty.txt');
         } finally {
             $filesystem->remove($tempDir);
@@ -65,12 +68,14 @@ class CopyMediaDirectoryStepTest extends TestCase
 
     public function testPerformCopiesEmptyMediaFilesUsingTouch(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $filesystem = \Mockery::mock(Filesystem::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class.', '.SupportsMediaInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $emptyFile = \Mockery::mock(SplFileInfo::class);
         $emptyFile->shouldReceive('isFile')->andReturn(true);
@@ -95,7 +100,7 @@ class CopyMediaDirectoryStepTest extends TestCase
 
         $step = new CopyMediaDirectoryStep($filesystem, 'uploads', 'project');
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 
     public function testPerformThrowsExceptionWithUnsupportedProjectType(): void
@@ -103,14 +108,16 @@ class CopyMediaDirectoryStepTest extends TestCase
         $this->expectException(UnsupportedProjectException::class);
         $this->expectExceptionMessage('You can only use this build step with projects that support media operations');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $step = new CopyMediaDirectoryStep(\Mockery::mock(Filesystem::class), 'project', 'uploads');
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 }

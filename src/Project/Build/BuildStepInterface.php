@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace Ymir\Cli\Project\Build;
 
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 
 interface BuildStepInterface
 {
@@ -26,5 +26,5 @@ interface BuildStepInterface
     /**
      * Perform the build step.
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration);
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration);
 }

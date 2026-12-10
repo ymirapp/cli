@@ -15,6 +15,7 @@ namespace Ymir\Cli\Tests\Unit\Project\Build;
 
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\CleanupBuildStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
 use Ymir\Cli\Project\ProjectConfiguration;
@@ -51,6 +52,7 @@ class CleanupBuildStepTest extends TestCase
         $this->createFile('env-exclude/file.txt');
         $this->createFile('keep.txt');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
 
@@ -58,13 +60,14 @@ class CleanupBuildStepTest extends TestCase
         $projectType->shouldReceive('getName')->andReturn('test');
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $environmentConfiguration->shouldReceive('getBuildExcludePaths')->andReturn(['env-exclude/']);
         $environmentConfiguration->shouldReceive('getBuildIncludePaths')->andReturn([]);
 
         $step = new CleanupBuildStep($this->tempDirectory, new Filesystem());
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
 
         $this->assertFileExists($this->tempDirectory.'/keep.txt');
         $this->assertFileDoesNotExist($this->tempDirectory.'/project-exclude/file.ts');
@@ -75,6 +78,7 @@ class CleanupBuildStepTest extends TestCase
     {
         $this->createFile('keep.txt');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
 
@@ -82,13 +86,14 @@ class CleanupBuildStepTest extends TestCase
         $projectType->shouldReceive('getName')->andReturn('test');
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $environmentConfiguration->shouldReceive('getBuildExcludePaths')->andReturn([]);
         $environmentConfiguration->shouldReceive('getBuildIncludePaths')->andReturn([]);
 
         $step = new CleanupBuildStep($this->tempDirectory, new Filesystem());
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
 
         $this->assertFileExists($this->tempDirectory.'/keep.txt');
     }
@@ -100,11 +105,13 @@ class CleanupBuildStepTest extends TestCase
         $this->createFile('env-exclude/keep.txt');
         $this->createFile('keep.txt');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $projectType->shouldReceive('getExcludedFiles')
             ->with($this->tempDirectory)
             ->andReturn(Finder::create()->in($this->tempDirectory)->path('project-exclude/'));
@@ -114,7 +121,7 @@ class CleanupBuildStepTest extends TestCase
 
         $step = new CleanupBuildStep($this->tempDirectory, new Filesystem());
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
 
         $this->assertFileDoesNotExist($this->tempDirectory.'/project-exclude/remove.txt');
         $this->assertFileDoesNotExist($this->tempDirectory.'/env-exclude/remove.txt');
@@ -128,11 +135,13 @@ class CleanupBuildStepTest extends TestCase
         $this->createFile('exclude-path/remove.txt');
         $this->createFile('exclude-path/keep-included.txt');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $projectType->shouldReceive('getExcludedFiles')
             ->with($this->tempDirectory)
             ->andReturn(Finder::create());
@@ -142,7 +151,7 @@ class CleanupBuildStepTest extends TestCase
 
         $step = new CleanupBuildStep($this->tempDirectory, new Filesystem());
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
 
         $this->assertFileExists($this->tempDirectory.'/keep.txt');
         $this->assertFileDoesNotExist($this->tempDirectory.'/exclude-path/remove.txt');
@@ -153,11 +162,13 @@ class CleanupBuildStepTest extends TestCase
     {
         $this->createFile('node_modules/keep-included.txt');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $projectType->shouldReceive('getExcludedFiles')
             ->with($this->tempDirectory)
@@ -168,7 +179,7 @@ class CleanupBuildStepTest extends TestCase
 
         $step = new CleanupBuildStep($this->tempDirectory, new Filesystem());
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
 
         $this->assertFileExists($this->tempDirectory.'/node_modules/keep-included.txt');
     }

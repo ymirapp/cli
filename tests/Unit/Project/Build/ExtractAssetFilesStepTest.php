@@ -16,6 +16,7 @@ namespace Ymir\Cli\Tests\Unit\Project\Build;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\ExtractAssetFilesStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
 use Ymir\Cli\Project\ProjectConfiguration;
@@ -33,12 +34,14 @@ class ExtractAssetFilesStepTest extends TestCase
 
     public function testPerformExtractsAssetFiles(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $filesystem = \Mockery::mock(Filesystem::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $projectType->shouldReceive('getAssetFiles')->andReturn(Finder::create()->append([]));
 
         $filesystem->shouldReceive('exists')->once()
@@ -51,11 +54,12 @@ class ExtractAssetFilesStepTest extends TestCase
 
         $step = new ExtractAssetFilesStep('assets', 'build', $filesystem);
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 
     public function testPerformExtractsEmptyAssetFileInSubdirectory(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
@@ -64,6 +68,7 @@ class ExtractAssetFilesStepTest extends TestCase
         $assetsDir = $tempDir.'/assets';
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $emptyFile = \Mockery::mock(SplFileInfo::class);
         $emptyFile->shouldReceive('isFile')->andReturn(true);
@@ -76,7 +81,7 @@ class ExtractAssetFilesStepTest extends TestCase
         $step = new ExtractAssetFilesStep($assetsDir, $tempDir.'/build', $filesystem);
 
         try {
-            $step->perform($environmentConfiguration, $projectConfiguration);
+            $step->perform($context, $environmentConfiguration);
             $this->assertFileExists($assetsDir.'/subdir/empty.txt');
         } finally {
             $filesystem->remove($tempDir);
@@ -85,12 +90,14 @@ class ExtractAssetFilesStepTest extends TestCase
 
     public function testPerformExtractsEmptyAssetFilesUsingTouch(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $filesystem = \Mockery::mock(Filesystem::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $emptyFile = \Mockery::mock(SplFileInfo::class);
         $emptyFile->shouldReceive('isFile')->andReturn(true);
@@ -116,6 +123,6 @@ class ExtractAssetFilesStepTest extends TestCase
 
         $step = new ExtractAssetFilesStep('assets', 'build', $filesystem);
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 }

@@ -16,8 +16,8 @@ namespace Ymir\Cli\Project\Build;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\SplFileInfo;
 use Ymir\Cli\Exception\Project\UnsupportedProjectException;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 use Ymir\Cli\Project\Type\SupportsMediaInterface;
 
 class CopyMediaDirectoryStep implements BuildStepInterface
@@ -64,9 +64,9 @@ class CopyMediaDirectoryStep implements BuildStepInterface
     /**
      * {@inheritdoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
-        $projectType = $projectConfiguration->getProjectType();
+        $projectType = $context->getProjectConfiguration()->getProjectType();
 
         if (!$projectType instanceof SupportsMediaInterface) {
             throw new UnsupportedProjectException('You can only use this build step with projects that support media operations');

@@ -15,8 +15,8 @@ namespace Ymir\Cli\Project\Build;
 
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\SplFileInfo;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 
 class ExtractAssetFilesStep implements BuildStepInterface
 {
@@ -62,7 +62,7 @@ class ExtractAssetFilesStep implements BuildStepInterface
     /**
      * {@inheritdoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
         if ($this->filesystem->exists($this->toDirectory)) {
             $this->filesystem->remove($this->toDirectory);
@@ -70,7 +70,7 @@ class ExtractAssetFilesStep implements BuildStepInterface
 
         $this->filesystem->mkdir($this->toDirectory, 0755);
 
-        foreach ($projectConfiguration->getProjectType()->getAssetFiles($this->fromDirectory) as $file) {
+        foreach ($context->getProjectConfiguration()->getProjectType()->getAssetFiles($this->fromDirectory) as $file) {
             $this->moveAssetFile($file);
         }
     }

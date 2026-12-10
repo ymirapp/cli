@@ -125,6 +125,6 @@ class BuildProjectCommand extends AbstractCommand implements LocalProjectCommand
     {
         $this->output->writeStep($buildStep->getDescription());
 
-        $buildStep->perform($environmentConfiguration, $this->getProjectConfiguration());
+        $buildStep->perform($this->getContext(), $environmentConfiguration);
     }
 }

@@ -16,8 +16,8 @@ namespace Ymir\Cli\Project\Build;
 use Symfony\Component\Filesystem\Filesystem;
 use Ymir\Cli\Exception\Project\BuildFailedException;
 use Ymir\Cli\Executable\DockerExecutable;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\EnvironmentConfiguration;
-use Ymir\Cli\Project\ProjectConfiguration;
 
 class BuildContainerImageStep implements BuildStepInterface
 {
@@ -63,7 +63,7 @@ class BuildContainerImageStep implements BuildStepInterface
     /**
      * {@inheritdoc}
      */
-    public function perform(EnvironmentConfiguration $environmentConfiguration, ProjectConfiguration $projectConfiguration): void
+    public function perform(ExecutionContext $context, EnvironmentConfiguration $environmentConfiguration): void
     {
         $dockerfileName = 'Dockerfile';
         $environmentName = $environmentConfiguration->getName();
@@ -76,6 +76,6 @@ class BuildContainerImageStep implements BuildStepInterface
             throw new BuildFailedException('Unable to find a "Dockerfile" to build the container image');
         }
 
-        $this->dockerExecutable->build($dockerfileName, sprintf('%s:%s', $projectConfiguration->getProjectName(), $environmentName), $environmentConfiguration->getArchitecture(), $this->buildDirectory);
+        $this->dockerExecutable->build($dockerfileName, sprintf('%s:%s', $context->getProjectConfiguration()->getProjectName(), $environmentName), $environmentConfiguration->getArchitecture(), $this->buildDirectory);
     }
 }

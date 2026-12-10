@@ -16,6 +16,7 @@ namespace Ymir\Cli\Tests\Unit\Project\Build;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\CopyProjectFilesStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
 use Ymir\Cli\Project\ProjectConfiguration;
@@ -33,6 +34,7 @@ class CopyProjectFilesStepTest extends TestCase
 
     public function testPerformCopiesEmptyFileInSubdirectory(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
@@ -41,6 +43,7 @@ class CopyProjectFilesStepTest extends TestCase
         $buildDir = $tempDir.'/build';
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $environmentConfiguration->shouldReceive('getBuildIncludePaths')->andReturn([]);
         $environmentConfiguration->shouldReceive('isImageDeploymentType')->andReturn(false);
 
@@ -56,7 +59,7 @@ class CopyProjectFilesStepTest extends TestCase
         $step = new CopyProjectFilesStep($buildDir, $filesystem, $tempDir.'/project');
 
         try {
-            $step->perform($environmentConfiguration, $projectConfiguration);
+            $step->perform($context, $environmentConfiguration);
             $this->assertFileExists($buildDir.'/subdir/empty.txt');
         } finally {
             $filesystem->remove($tempDir);
@@ -65,12 +68,14 @@ class CopyProjectFilesStepTest extends TestCase
 
     public function testPerformCopiesEmptyFilesUsingTouch(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $filesystem = \Mockery::mock(Filesystem::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $environmentConfiguration->shouldReceive('getBuildIncludePaths')->andReturn([]);
         $environmentConfiguration->shouldReceive('isImageDeploymentType')->andReturn(false);
 
@@ -100,17 +105,19 @@ class CopyProjectFilesStepTest extends TestCase
 
         $step = new CopyProjectFilesStep('build', $filesystem, 'project');
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 
     public function testPerformCopiesFiles(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $filesystem = \Mockery::mock(Filesystem::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $environmentConfiguration->shouldReceive('getBuildIncludePaths')->andReturn([]);
         $environmentConfiguration->shouldReceive('getDeploymentType')->andReturn('zip');
         $environmentConfiguration->shouldReceive('isImageDeploymentType')->andReturn(false);
@@ -129,6 +136,6 @@ class CopyProjectFilesStepTest extends TestCase
 
         $step = new CopyProjectFilesStep('build', $filesystem, 'project');
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 }

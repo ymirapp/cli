@@ -17,6 +17,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Ymir\Cli\Exception\Project\BuildFailedException;
 use Ymir\Cli\Exception\Project\UnsupportedProjectException;
 use Ymir\Cli\Executable\ComposerExecutable;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\Laravel\SetupBuildEnvironmentStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
 use Ymir\Cli\Project\ProjectConfiguration;
@@ -57,16 +58,18 @@ class SetupBuildEnvironmentStepTest extends TestCase
         file_put_contents($this->tempDirectory.'/.env', "APP_ENV=local\n");
         file_put_contents($this->tempDirectory.'/.env.staging', "APP_ENV=staging\n");
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = new LaravelProjectType(\Mockery::mock(ComposerExecutable::class), \Mockery::mock(Filesystem::class));
 
         $environmentConfiguration->shouldReceive('getName')->once()->andReturn('staging');
         $projectConfiguration->shouldReceive('getProjectType')->once()->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $step = new SetupBuildEnvironmentStep($this->tempDirectory.'/', new Filesystem());
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
 
         $this->assertFileDoesNotExist($this->tempDirectory.'/.env.staging');
         $this->assertSame("APP_ENV=staging\n", file_get_contents($this->tempDirectory.'/.env'));
@@ -77,16 +80,18 @@ class SetupBuildEnvironmentStepTest extends TestCase
         $this->expectException(BuildFailedException::class);
         $this->expectExceptionMessage('Unable to find a ".env" file in the build directory');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = new LaravelProjectType(\Mockery::mock(ComposerExecutable::class), \Mockery::mock(Filesystem::class));
 
         $environmentConfiguration->shouldReceive('getName')->once()->andReturn('production');
         $projectConfiguration->shouldReceive('getProjectType')->once()->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $step = new SetupBuildEnvironmentStep($this->tempDirectory, new Filesystem());
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 
     public function testPerformThrowsExceptionWithUnsupportedProjectType(): void
@@ -94,31 +99,35 @@ class SetupBuildEnvironmentStepTest extends TestCase
         $this->expectException(UnsupportedProjectException::class);
         $this->expectExceptionMessage('You can only use this build step with Laravel projects');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->once()->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $step = new SetupBuildEnvironmentStep($this->tempDirectory, new Filesystem());
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 
     public function testPerformUsesDefaultEnvFileWhenEnvironmentFileIsMissing(): void
     {
         file_put_contents($this->tempDirectory.'/.env', "APP_ENV=local\n");
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = new LaravelProjectType(\Mockery::mock(ComposerExecutable::class), \Mockery::mock(Filesystem::class));
 
         $environmentConfiguration->shouldReceive('getName')->once()->andReturn('staging');
         $projectConfiguration->shouldReceive('getProjectType')->once()->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
 
         $step = new SetupBuildEnvironmentStep($this->tempDirectory, new Filesystem());
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
 
         $this->assertFileExists($this->tempDirectory.'/.env');
         $this->assertSame("APP_ENV=local\n", file_get_contents($this->tempDirectory.'/.env'));

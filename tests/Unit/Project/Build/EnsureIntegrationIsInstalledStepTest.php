@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ymir\Cli\Tests\Unit\Project\Build;
 
 use Ymir\Cli\Exception\Project\BuildFailedException;
+use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\Project\Build\EnsureIntegrationIsInstalledStep;
 use Ymir\Cli\Project\EnvironmentConfiguration;
 use Ymir\Cli\Project\ProjectConfiguration;
@@ -31,18 +32,20 @@ class EnsureIntegrationIsInstalledStepTest extends TestCase
 
     public function testPerformDoesNothingIfIntegrationInstalled(): void
     {
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $projectType->shouldReceive('isIntegrationInstalled')->once()
                     ->with('build')
                     ->andReturn(true);
 
         $step = new EnsureIntegrationIsInstalledStep('build');
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 
     public function testPerformThrowsExceptionIfIntegrationNotInstalled(): void
@@ -50,17 +53,19 @@ class EnsureIntegrationIsInstalledStepTest extends TestCase
         $this->expectException(BuildFailedException::class);
         $this->expectExceptionMessage('Ymir integration is not installed in the build directory');
 
+        $context = \Mockery::mock(ExecutionContext::class);
         $environmentConfiguration = \Mockery::mock(EnvironmentConfiguration::class);
         $projectConfiguration = \Mockery::mock(ProjectConfiguration::class);
         $projectType = \Mockery::mock(ProjectTypeInterface::class);
 
         $projectConfiguration->shouldReceive('getProjectType')->andReturn($projectType);
+        $context->shouldReceive('getProjectConfiguration')->andReturn($projectConfiguration);
         $projectType->shouldReceive('isIntegrationInstalled')->once()
                     ->with('build')
                     ->andReturn(false);
 
         $step = new EnsureIntegrationIsInstalledStep('build');
 
-        $step->perform($environmentConfiguration, $projectConfiguration);
+        $step->perform($context, $environmentConfiguration);
     }
 }
