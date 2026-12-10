@@ -25,7 +25,7 @@ class CertificateDomainsRequirement extends AbstractRequirement
         $domains = $context->getInput()->getArrayArgument('domains');
 
         if (empty($domains)) {
-            $domains = array_map('trim', explode(',', (string) $context->getOutput()->ask($this->question)));
+            $domains = array_map(trim(...), explode(',', (string) $context->getOutput()->ask($this->question)));
         }
 
         if (1 === count($domains) && false === stripos($domains[0], '*.') && $context->getOutput()->confirm(sprintf('Do you want your certificate to also cover "<comment>*.%s</comment>" subdomains?', $domains[0]))) {

@@ -155,7 +155,7 @@ class WordPressProjectType extends AbstractWordPressProjectType implements Insta
             $directory.'/wp-content/plugins',
         ];
 
-        $pluginsPaths = array_filter($pluginsPaths, 'is_dir');
+        $pluginsPaths = array_filter($pluginsPaths, is_dir(...));
 
         if (empty($pluginsPaths)) {
             return false;
