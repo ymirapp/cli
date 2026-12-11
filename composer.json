@@ -44,7 +44,7 @@
         "mockery/mockery": "^1.6.12",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^9.6.31",
-        "rector/rector": "^2.3"
+        "rector/rector": "^2.9.3"
     },
     "config": {
         "optimize-autoloader": true,

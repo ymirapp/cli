@@ -15,7 +15,12 @@ return RectorConfig::configure()
         \Rector\CodingStyle\Rector\Stmt\NewlineAfterStatementRector::class,
         \Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector::class,
     ])
-    ->withPhpSets(php72: true)
+    ->withSkip([
+        \Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector::class,
+        \Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector::class,
+        \Rector\Php80\Rector\FuncCall\ClassOnObjectRector::class,
+    ])
+    ->withPhpSets(php81: true)
     ->withCodeQualityLevel(10)
     ->withDeadCodeLevel(10)
     ->withTypeCoverageLevel(10)
