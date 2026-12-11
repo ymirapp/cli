@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.1](https://github.com/ymirapp/cli/compare/v2.6.0...v2.6.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* Report the installed cli version ([5162abc](https://github.com/ymirapp/cli/commit/5162abcc9de8235913ebf66c64a34062850cfb42))
+
 ## [2.6.0](https://github.com/ymirapp/cli/compare/v2.5.0...v2.6.0) (2026-12-11)
 
 
