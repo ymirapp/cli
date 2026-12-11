@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.6.0](https://github.com/ymirapp/cli/compare/v2.5.0...v2.6.0) (2026-12-11)
+
+
+### Features
+
+* Require PHP 8.1 or later ([60667f9](https://github.com/ymirapp/cli/commit/60667f9df7af634faed3faf85312481a489f892e))
+
+
+### Bug Fixes
+
+* Copy committed files that gitignore rules match into the build ([0708c1c](https://github.com/ymirapp/cli/commit/0708c1cc586c57babffbe4454214992328e22f5f))
+* Leave unminified block editor scripts out of wordpress zip archives ([b4a63df](https://github.com/ymirapp/cli/commit/b4a63df0ec0272fae0e8cf43c251025112028a27))
+* Link IAM role setup guide ([cb3e3f6](https://github.com/ymirapp/cli/commit/cb3e3f68ffaebe19e49438cba6df17cae7ceba2d))
+* Stop the version check from failing commands when github is unavailable ([b7b3700](https://github.com/ymirapp/cli/commit/b7b370093f6a0c2e17e01db903a677f47e55258e))
+
 ## [2.5.0](https://github.com/ymirapp/cli/compare/v2.4.0...v2.5.0) (2026-10-28)
 
 
