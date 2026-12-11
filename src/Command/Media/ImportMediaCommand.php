@@ -32,7 +32,6 @@ use Ymir\Cli\Command\AbstractCommand;
 use Ymir\Cli\Command\LocalProjectCommandInterface;
 use Ymir\Cli\Exception\InvalidInputException;
 use Ymir\Cli\Exception\Project\UnsupportedProjectException;
-use Ymir\Cli\Exception\SystemException;
 use Ymir\Cli\ExecutionContextFactory;
 use Ymir\Cli\FileUploader;
 use Ymir\Cli\Project\Type\SupportsMediaInterface;
@@ -176,31 +175,27 @@ class ImportMediaCommand extends AbstractCommand implements LocalProjectCommandI
         $parsedPath['path'] ??= '/';
         $parsedPath['user'] ??= get_current_user();
 
-        switch ($parsedPath['scheme']) {
-            case 'ftp':
-                return new FtpAdapter(
-                    FtpConnectionOptions::fromArray([
-                        'host' => $parsedPath['host'],
-                        'root' => $parsedPath['path'],
-                        'username' => $parsedPath['user'],
-                        'password' => $parsedPath['pass'],
-                        'port' => $parsedPath['port'] ?? 21,
-                    ])
-                );
-            case 'sftp':
-                return new SftpAdapter(
-                    SftpConnectionProvider::fromArray([
-                        'host' => $parsedPath['host'],
-                        'username' => $parsedPath['user'],
-                        'password' => $parsedPath['pass'],
-                        'port' => $parsedPath['port'] ?? 22,
-                        'useAgent' => !$parsedPath['pass'],
-                    ]),
-                    $parsedPath['path']
-                );
-            default:
-                throw new SystemException('Unable to create a filesystem adapter');
-        }
+        return match ($parsedPath['scheme']) {
+            'ftp' => new FtpAdapter(
+                FtpConnectionOptions::fromArray([
+                    'host' => $parsedPath['host'],
+                    'root' => $parsedPath['path'],
+                    'username' => $parsedPath['user'],
+                    'password' => $parsedPath['pass'],
+                    'port' => $parsedPath['port'] ?? 21,
+                ])
+            ),
+            'sftp' => new SftpAdapter(
+                SftpConnectionProvider::fromArray([
+                    'host' => $parsedPath['host'],
+                    'username' => $parsedPath['user'],
+                    'password' => $parsedPath['pass'],
+                    'port' => $parsedPath['port'] ?? 22,
+                    'useAgent' => !$parsedPath['pass'],
+                ]),
+                $parsedPath['path']
+            ),
+        };
     }
 
     /**

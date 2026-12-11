@@ -202,15 +202,10 @@ abstract class TestCase extends BaseTestCase
      */
     private function resolveDefaultPhpVersion(string $projectTypeSlug): string
     {
-        switch ($projectTypeSlug) {
-            case 'laravel':
-                return '8.3';
-            case 'wordpress':
-            case 'bedrock':
-            case 'radicle':
-                return '8.2';
-            default:
-                throw new \InvalidArgumentException(sprintf('Unsupported project type slug "%s" for resolving default PHP version', $projectTypeSlug));
-        }
+        return match ($projectTypeSlug) {
+            'laravel' => '8.3',
+            'wordpress', 'bedrock', 'radicle' => '8.2',
+            default => throw new \InvalidArgumentException(sprintf('Unsupported project type slug "%s" for resolving default PHP version', $projectTypeSlug)),
+        };
     }
 }

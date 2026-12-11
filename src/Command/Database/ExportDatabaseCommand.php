@@ -127,17 +127,10 @@ class ExportDatabaseCommand extends AbstractDatabaseTunnelCommand
     {
         $engine = $connection->getDatabaseServer()->getEngine();
 
-        switch ($engine) {
-            case DatabaseServer::ENGINE_MYSQL:
-                Mysqldump::fromConnection($connection, ['compress' => $compression])->start($filename);
-
-                break;
-            case DatabaseServer::ENGINE_POSTGRESQL:
-                $this->pgDumpExecutable->dump($connection, $filename, $compression);
-
-                break;
-            default:
-                throw new UnsupportedDatabaseServerEngineException($engine);
-        }
+        match ($engine) {
+            DatabaseServer::ENGINE_MYSQL => Mysqldump::fromConnection($connection, ['compress' => $compression])->start($filename),
+            DatabaseServer::ENGINE_POSTGRESQL => $this->pgDumpExecutable->dump($connection, $filename, $compression),
+            default => throw new UnsupportedDatabaseServerEngineException($engine),
+        };
     }
 }

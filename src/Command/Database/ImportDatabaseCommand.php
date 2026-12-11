@@ -129,18 +129,11 @@ class ImportDatabaseCommand extends AbstractDatabaseTunnelCommand
         try {
             $engine = $connection->getDatabaseServer()->getEngine();
 
-            switch ($engine) {
-                case DatabaseServer::ENGINE_MYSQL:
-                    $this->importMysqlBackup($connection, $filename);
-
-                    break;
-                case DatabaseServer::ENGINE_POSTGRESQL:
-                    $this->importPostgresqlBackup($connection, $filename);
-
-                    break;
-                default:
-                    throw new UnsupportedDatabaseServerEngineException($engine);
-            }
+            match ($engine) {
+                DatabaseServer::ENGINE_MYSQL => $this->importMysqlBackup($connection, $filename),
+                DatabaseServer::ENGINE_POSTGRESQL => $this->importPostgresqlBackup($connection, $filename),
+                default => throw new UnsupportedDatabaseServerEngineException($engine),
+            };
         } catch (SystemException|ExecutableNotDetectedException|UnsupportedDatabaseServerEngineException $exception) {
             throw $exception;
         } catch (\PDOException $exception) {
