@@ -12,6 +12,47 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Must run before release-please: when it can't find the tag, it opens a release pull request built from the whole history.
+      - name: Tag release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(jq -r '."."' .release-please-manifest.json)
+          RELEASE_SHA=$(git log -1 --format=%H -- .release-please-manifest.json)
+          SUBJECT=$(git log -1 --format=%s "$RELEASE_SHA")
+
+          if ! [[ "$SUBJECT" =~ ^"chore: release $VERSION"( \(#[0-9]+\))?$ ]]; then
+            exit 0
+          fi
+
+          if ! git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "v$VERSION" -m "v$VERSION" "$RELEASE_SHA"
+
+            if ! git push origin "refs/tags/v$VERSION"; then
+              git fetch --force origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
+            fi
+          fi
+
+          TAG_SHA=$(git rev-parse "refs/tags/v$VERSION^{commit}")
+
+          if [ "$TAG_SHA" != "$RELEASE_SHA" ]; then
+            echo "::error::The v$VERSION tag points to $TAG_SHA, not the release commit $RELEASE_SHA"
+            exit 1
+          fi
+
+          PRS=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_SHA/pulls" --jq '.[] | select(any(.labels[]; .name == "autorelease: pending")) | .number')
+
+          for PR in $PRS; do
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label "autorelease: pending"
+          done
+
       - uses: googleapis/release-please-action@v4
         with:
           config-file: release-please-config.json
