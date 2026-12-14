@@ -56,6 +56,10 @@ services:
   Ymir\Sdk\:
     resource: '%vendor_directory%/ymirapp/ymir-sdk-php/src'
 
+  Ymir\Sdk\Client:
+    arguments:
+      $clientAgents: ['ymir-cli/%version%']
+
   Ymir\Cli\:
     lazy: true
     resource: '../src'
