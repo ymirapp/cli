@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.2](https://github.com/ymirapp/cli/compare/v2.6.1...v2.6.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* Include the CLI version in the Ymir API User-Agent ([c7ba052](https://github.com/ymirapp/cli/commit/c7ba0526ba6460305843179c0ff81fcf0fb34d6c))
+* Stop deployment when an asset lacks a signed request ([b7accf9](https://github.com/ymirapp/cli/commit/b7accf9eac283aaa5e64bb0be5301ea8bf63e81d))
+
 ## [2.6.1](https://github.com/ymirapp/cli/compare/v2.6.0...v2.6.1) (2026-12-11)
 
 
