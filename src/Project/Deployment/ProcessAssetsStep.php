@@ -19,6 +19,7 @@ use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Finder\Finder;
 use Ymir\Cli\Console\Output;
 use Ymir\Cli\Exception\LogicException;
+use Ymir\Cli\Exception\Project\DeploymentFailedException;
 use Ymir\Cli\ExecutionContext;
 use Ymir\Cli\FileUploader;
 use Ymir\Cli\Resource\Model\Deployment;
@@ -91,25 +92,27 @@ class ProcessAssetsStep implements DeploymentStepInterface
                 'hash' => $asset['hash'],
             ];
         })->all());
-        $UnprocessedAssetFiles = count($assetFiles) - count($signedAssetRequests);
 
-        if (0 !== $UnprocessedAssetFiles) {
-            $output->warning(sprintf('Unable to process %s asset files', $UnprocessedAssetFiles));
+        $copyRequests = collect();
+        $uploadRequests = collect();
+
+        foreach ($assetFiles as $asset) {
+            $request = $signedAssetRequests->get($asset['relative_path']);
+            $command = $request['command'] ?? null;
+            $uri = $request['uri'] ?? null;
+
+            match (true) {
+                !is_string($uri),
+                '' === $uri,
+                !is_array($request['headers'] ?? null) => throw new DeploymentFailedException(sprintf('The Ymir API did not return a signed request for "%s". Check the asset path and retry the deployment.', $asset['relative_path'])),
+                'copy' === $command => $copyRequests->push($request),
+                'store' === $command => $uploadRequests->put($asset['real_path'], $request),
+                default => throw new DeploymentFailedException(sprintf('The Ymir API did not return a supported asset command for "%s".', $asset['relative_path'])),
+            };
         }
 
-        $signedAssetRequests = $signedAssetRequests->groupBy('command', true);
-
-        $this->copyAssetFiles($assetFiles->filter(function (array $asset) use ($signedAssetRequests): bool {
-            return isset($signedAssetRequests['copy'][$asset['relative_path']]);
-        })->map(function (array $asset) use ($signedAssetRequests): array {
-            return $signedAssetRequests['copy'][$asset['relative_path']];
-        }), $output);
-
-        $this->uploadAssetFiles($assetFiles->filter(function (array $asset) use ($signedAssetRequests): bool {
-            return isset($signedAssetRequests['store'][$asset['relative_path']]);
-        })->mapWithKeys(function (array $asset) use ($signedAssetRequests): array {
-            return [$asset['real_path'] => $signedAssetRequests['store'][$asset['relative_path']]];
-        }), $output);
+        $this->copyAssetFiles($copyRequests, $output);
+        $this->uploadAssetFiles($uploadRequests, $output);
     }
 
     /**
